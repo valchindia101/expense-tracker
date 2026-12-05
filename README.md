@@ -57,3 +57,42 @@ expense_tracker/
 ├── docker-compose.yml
 ├── Dockerfile
 └── pyproject.toml
+
+Setup & Local Development
+1. Configure Environment Variables
+
+Create a .env file in the project root (matching .env.example):
+Code snippet
+
+DATABASE_URL=postgresql+asyncpg://postgres:YOUR_PASSWORD@localhost:5432/expense_tracker
+JWT_SECRET_KEY=replace-with-a-long-random-secret
+JWT_ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+
+2. Install Dependencies & Run Migrations
+
+From the project root:
+Bash
+
+uv sync
+uv run alembic revision --autogenerate -m "initial schema"
+uv run alembic upgrade head
+
+3. Start the Application
+Bash
+
+uv run uvicorn app.main:app --reload
+
+    Browser Dashboard & Auth: http://127.0.0.1:8000/dashboard/login (or /dashboard)
+
+    Interactive API Docs: http://127.0.0.1:8000/docs
+
+Running with Docker
+Bash
+
+docker compose up --build
+
+Running Tests
+Bash
+
+uv run pytest
