@@ -1,0 +1,73 @@
+<!-- app/templates/dashboard.html -->
+{% extends "base.html" %}
+{% block title %}Dashboard · Expense Tracker{% endblock %}
+{% block content %}
+<header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+    <div class="flex items-center gap-3">
+      <span class="h-3 w-3 rounded-full bg-emerald-500"></span>
+      <span class="font-semibold tracking-tight text-white">Expense Tracker</span>
+    </div>
+    <div class="flex items-center gap-4">
+      <form method="get" action="/dashboard" class="flex items-center gap-2">
+        <input type="month" name="month" value="{{ month }}" onchange="this.form.submit()"
+               class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-white focus:border-emerald-500 focus:outline-none" />
+      </form>
+      <span class="hidden text-xs text-slate-400 sm:inline">{{ user.email }}</span>
+      <form method="post" action="/dashboard/logout">
+        <button type="submit" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800">
+          Logout
+        </button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-6xl space-y-8 px-6 py-8">
+  <!-- Quick Action Forms -->
+  <div class="grid gap-6 md:grid-cols-2">
+    <!-- Log Expense -->
+    <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Log Expense</h2>
+      <form hx-post="/dashboard/expenses" hx-target="#dashboard-content" hx-swap="innerHTML"
+            hx-on::after-request="this.reset()" class="mt-4 grid grid-cols-2 gap-3">
+        <input type="hidden" name="month" value="{{ month }}" />
+        <input type="text" name="category" placeholder="Category (e.g. food)" required
+               class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+        <input type="number" step="0.01" min="0.01" name="amount" placeholder="Amount" required
+               class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+        <input type="date" name="spent_at" value="{{ today }}" required
+               class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" />
+        <input type="text" name="note" placeholder="Note (optional)"
+               class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+        <button type="submit"
+                class="col-span-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 transition">
+          + Add Expense
+        </button>
+      </form>
+    </div>
+
+    <!-- Set Category Budget -->
+    <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Set Budget ({{ month }})</h2>
+      <form hx-post="/dashboard/budgets" hx-target="#dashboard-content" hx-swap="innerHTML"
+            hx-on::after-request="this.reset()" class="mt-4 grid grid-cols-2 gap-3">
+        <input type="hidden" name="month" value="{{ month }}" />
+        <input type="text" name="category" placeholder="Category (e.g. food)" required
+               class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+        <input type="number" step="0.01" min="0.01" name="monthly_limit" placeholder="Monthly Limit" required
+               class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+        <button type="submit"
+                class="col-span-2 mt-11 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+          Save Monthly Budget
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dynamic HTMX Swap Target -->
+  <div id="dashboard-content">
+    {% include "partials/dashboard_content.html" %}
+  </div>
+</main>
+{% endblock %}
